@@ -15,10 +15,14 @@ import androidx.annotation.NonNull;
 
 import java.lang.reflect.Field;
 
+import moe.ono.config.ConfigManager;
+import moe.ono.constants.Constants;
 import moe.ono.creator.PacketHelperDialog;
 import moe.ono.dexkit.TargetManager;
 import moe.ono.hooks._base.ApiHookItem;
 import moe.ono.hooks._core.annotation.HookItem;
+import moe.ono.hooks._core.factory.HookItemFactory;
+import moe.ono.hooks.item.developer.QQPacketHelperEntry;
 import moe.ono.util.Logger;
 
 @SuppressLint("DiscouragedApi")
@@ -50,6 +54,11 @@ public class QQUpdateInputRoot extends ApiHookItem {
             if (sendBtn != null && editText != null && inputRoot != null){
                 EditText finalEditText = editText;
                 sendBtn.setOnLongClickListener(v -> {
+                    boolean packetHelperEnabled = ConfigManager.getDefaultConfig().getBooleanOrFalse(
+                            Constants.PrekClickableXXX + HookItemFactory.getItem(QQPacketHelperEntry.class).getPath());
+                    if (!packetHelperEnabled) {
+                        return false;
+                    }
                     runOnUiThread(() -> PacketHelperDialog.createView(null, v.getContext(), finalEditText.getText().toString()));
 
                     return true;
